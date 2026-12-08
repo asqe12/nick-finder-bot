@@ -99,18 +99,26 @@ async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     await cmd_check(update, ctx)
 
+async def post_init(app):
+    try:
+        await app.bot.set_my_commands([
+            BotCommand("start", "Запустить бота"),
+            BotCommand("check", "Проверить ник на площадках"),
+            BotCommand("free", "Подобрать свободные варианты"),
+            BotCommand("help", "Помощь"),
+        ])
+    except Exception as e:
+        logging.warning("set_my_commands failed: %s", e)
+
 async def main():
-    app = ApplicationBuilder().token(TOKEN).build()
+    if not TOKEN:
+        raise RuntimeError("BOT_TOKEN is not set")
+    app = ApplicationBuilder().token(TOKEN).post_init(post_init).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", start))
     app.add_handler(CommandHandler("check", cmd_check))
     app.add_handler(CommandHandler("free", cmd_free))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
-    await app.set_my_commands([
-        BotCommand("check", "Проверить ник на площадках"),
-        BotCommand("free", "Подобрать свободные варианты"),
-        BotCommand("help", "Помощь"),
-    ])
     logging.info("Bot started")
     await app.run_polling(drop_pending_updates=True)
 
