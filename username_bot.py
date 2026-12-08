@@ -110,7 +110,7 @@ async def post_init(app):
     except Exception as e:
         logging.warning("set_my_commands failed: %s", e)
 
-async def main():
+def main():
     if not TOKEN:
         raise RuntimeError("BOT_TOKEN is not set")
     app = ApplicationBuilder().token(TOKEN).post_init(post_init).build()
@@ -120,8 +120,8 @@ async def main():
     app.add_handler(CommandHandler("free", cmd_free))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
     logging.info("Bot started")
-    await app.run_polling(drop_pending_updates=True)
+    # run_polling() manages its own event loop in python-telegram-bot v20+
+    app.run_polling(drop_pending_updates=True)
 
 if __name__ == "__main__":
-    import asyncio
-    asyncio.run(main())
+    main()
